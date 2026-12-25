@@ -65,7 +65,7 @@ class PlaybackService : Service() {
             .setSmallIcon(R.drawable.ic_note)
             .setContentTitle(title())
             .setContentText(Engine.tv?.let { "Playing on ${it.displayName}" } ?: Engine.current?.artist)
-            .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, target), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, target).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(Engine.playing)
             .addAction(action("prev", "Previous", android.R.drawable.ic_media_previous))

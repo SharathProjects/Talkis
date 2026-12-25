@@ -3,6 +3,7 @@ package com.sharathcm17.talkies
 import android.app.PictureInPictureParams
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.media.AudioManager
 import android.net.Uri
@@ -293,7 +294,7 @@ class PlayerActivity : ComponentActivity() {
                     TextButton({ open(Panel.SPEED) }) { Text(speedLabel(Engine.speed), color = Color.White, fontWeight = FontWeight.Bold) }
                     TextButton({ val k = shapes.keys.toList(); Engine.changeScale(k[(k.indexOf(Engine.scale) + 1) % k.size]) }) { Text(shapes[Engine.scale]!!, color = Color.White, fontWeight = FontWeight.Bold) }
                     Tool(Icons.Rounded.ScreenRotation, "Rotate") { turned = true; turn(resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) }
-                    Tool(Icons.Rounded.PictureInPictureAlt, "Picture-in-picture", enabled = Engine.videoSize != null && Engine.tv == null) { enterPip() }
+                    Tool(Icons.Rounded.PictureInPictureAlt, "Picture-in-picture", enabled = Engine.videoSize != null && Engine.tv == null && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) { enterPip() }
                     Tool(Icons.Rounded.ChildCare, "Kids lock") { lockForKids(true) }
                 }
             }

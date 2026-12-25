@@ -37,6 +37,8 @@ object Engine {
     private var player: MediaPlayer? = null
     private var layout: VLCVideoLayout? = null
     private var openFile: ParcelFileDescriptor? = null
+    /** A video was opened but its screen isn't up yet. */
+    private var waiting = false
     private val main = Handler(Looper.getMainLooper())
     /** Stopping can block on a slow TV, so it never runs on the main thread. */
     private val worker = Executors.newSingleThreadExecutor()
@@ -83,6 +85,7 @@ object Engine {
     }
 
     private fun onEvent(e: MediaPlayer.Event) {
+        if (waiting) return // late news about the previous file
         when (e.type) {
             MediaPlayer.Event.Playing -> { playing = true; failed = false; buffering = false; player?.rate = speed; onChange() }
             MediaPlayer.Event.Paused -> { playing = false; remember(); onChange() }
@@ -110,7 +113,9 @@ object Engine {
     fun open(items: List<MediaItem>, at: Int) {
         remember()
         queue = items
-        load(at)
+        index = at
+        waiting = items[at].isVideo && layout == null
+        if (!waiting) load(at)
         app.startForegroundService(Intent(app, PlaybackService::class.java))
     }
 
@@ -179,6 +184,8 @@ object Engine {
     fun attach(l: VLCVideoLayout) {
         layout = l
         player?.let { it.attachViews(l, null, true, false); it.setVideoTrackEnabled(true); it.videoScale = scale }
+        if (waiting) { waiting = false; load(index) }
+        else if (current != null && !playing && !ended && tv == null) player?.time = position // redraw the paused picture
     }
     fun detach() {
         if (layout == null) return
@@ -188,6 +195,7 @@ object Engine {
 
     fun stop() {
         remember()
+        waiting = false
         queue = emptyList(); index = 0; playing = false; buffering = false; position = 0; duration = 0; videoSize = null
         drop()
         stopSearch()
