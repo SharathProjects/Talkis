@@ -20,11 +20,13 @@ android {
         include("arm64-v8a", "armeabi-v7a", "x86_64")
         isUniversalApk = false
     }
+    // Updates only install over an app signed with the same key, so keep talkies.keystore safe.
+    val key = rootProject.file("talkies.keystore")
+    if (key.exists()) signingConfigs.getByName("debug").storeFile = key
     buildTypes.getByName("release") {
         isMinifyEnabled = true
         isShrinkResources = true
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        // Signed with the local debug key so it can be sideloaded. Use your own key to publish.
         signingConfig = signingConfigs.getByName("debug")
     }
     packaging.jniLibs.useLegacyPackaging = true // compresses the engine inside the APK

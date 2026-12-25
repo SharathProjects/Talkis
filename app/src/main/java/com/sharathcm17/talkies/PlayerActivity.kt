@@ -70,6 +70,7 @@ class PlayerActivity : ComponentActivity() {
     private lateinit var video: VLCVideoLayout
     private var pip by mutableStateOf(false)
     private var kidsLock by mutableStateOf(false)
+    private var controls by mutableStateOf(true)
     private var turned = false
 
     private val pickSubtitle = registerForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(::loadSubtitle) }
@@ -109,7 +110,7 @@ class PlayerActivity : ComponentActivity() {
     }
 
     override fun onStart() {
-        super.onStart(); Engine.attach(video)
+        super.onStart(); Engine.attach(video); controls = true
         WindowInsetsControllerCompat(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -163,7 +164,6 @@ class PlayerActivity : ComponentActivity() {
     @Composable
     private fun Player() {
         val item = Engine.current
-        var controls by remember { mutableStateOf(true) }
         var panel by remember { mutableStateOf<Panel?>(null) }
         var hint by remember { mutableStateOf<String?>(null) }
         var zoom by remember { mutableFloatStateOf(1f) }

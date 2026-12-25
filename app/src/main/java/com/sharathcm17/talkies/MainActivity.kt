@@ -41,6 +41,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -155,6 +157,8 @@ class MainActivity : ComponentActivity() {
         var settings by remember { mutableStateOf(false) }
         var adding by remember { mutableStateOf<MediaItem?>(null) }
         var newList by remember { mutableStateOf(false) }
+        val typing = remember { FocusRequester() }
+        LaunchedEffect(query != null) { if (query != null) typing.requestFocus() }
         val media = all
         val videos = remember(media) { media.orEmpty().filter { it.isVideo } }
         val music = remember(media) { media.orEmpty().filter { !it.isVideo } }
@@ -171,7 +175,7 @@ class MainActivity : ComponentActivity() {
             topBar = {
                 TopAppBar(
                     title = {
-                        if (query != null) TextField(query!!, { query = it }, Modifier.fillMaxWidth(), placeholder = { Text("Search ${if (tab == Tab.MUSIC) "music" else "videos"}") },
+                        if (query != null) TextField(query!!, { query = it }, Modifier.fillMaxWidth().focusRequester(typing), placeholder = { Text("Search ${if (tab == Tab.MUSIC) "music" else "videos"}") },
                             singleLine = true, colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent))
                         else Text(folder?.let { File(it).name } ?: playlist ?: tab.label, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     },
@@ -404,7 +408,7 @@ class MainActivity : ComponentActivity() {
                         checking = false; wait = Vault.waitMs(); if (!ok) error = "Wrong PIN"
                     }
                     first == null -> first = p
-                    first == p -> Vault.setPin(p)
+                    first == p -> scope.launch { checking = true; withContext(Dispatchers.Default) { Vault.setPin(p) }; checking = false }
                     else -> { first = null; error = "The two PINs didn't match. Start again." }
                 }
             }, Modifier.padding(top = 8.dp), enabled = pin.length >= 4 && wait == 0L && !checking) { Text(if (setting && first == null) "Next" else if (setting) "Set PIN" else "Unlock") }
