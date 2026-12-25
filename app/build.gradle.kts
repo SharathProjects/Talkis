@@ -42,6 +42,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("org.videolan.android:libvlc-all:3.7.1")
+    constraints { implementation("androidx.fragment:fragment:1.8.9") { because("libVLC asks for one too old for the permission prompts") } }
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
 }
