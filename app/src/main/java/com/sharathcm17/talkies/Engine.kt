@@ -115,6 +115,7 @@ object Engine {
         queue = items
         index = at
         waiting = items[at].isVideo && layout == null
+        pausedByLeaving = false
         if (!waiting) load(at)
         app.startForegroundService(Intent(app, PlaybackService::class.java))
     }
@@ -185,8 +186,14 @@ object Engine {
         layout = l
         player?.let { it.attachViews(l, null, true, false); it.setVideoTrackEnabled(true); it.videoScale = scale }
         if (waiting) { waiting = false; load(index) }
-        else if (current != null && !playing && !ended && tv == null) player?.time = position // redraw the paused picture
+        else if (pausedByLeaving) { requestFocus(); player?.play() }
+        // Redraw a picture the user had paused, once the new surface exists.
+        else if (current != null && !playing) main.postDelayed({ if (layout === l && !playing && !ended && tv == null) player?.time = position }, 500)
+        pausedByLeaving = false
     }
+    private var pausedByLeaving = false
+    fun pauseForLeaving() { pausedByLeaving = playing; pause() }
+
     fun detach() {
         if (layout == null) return
         layout = null
@@ -195,7 +202,7 @@ object Engine {
 
     fun stop() {
         remember()
-        waiting = false
+        waiting = false; pausedByLeaving = false
         queue = emptyList(); index = 0; playing = false; buffering = false; position = 0; duration = 0; videoSize = null
         drop()
         stopSearch()

@@ -118,7 +118,7 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onStop() {
         val keep = Engine.tv != null || Engine.current?.isVideo == false || Store.onLeave == OnLeave.SOUND
-        if (!keep) Engine.pause()
+        if (!keep) Engine.pauseForLeaving()
         Engine.detach()
         super.onStop()
     }
