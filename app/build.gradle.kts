@@ -11,8 +11,10 @@ android {
         applicationId = "com.sharathcm17.talkies"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        // GitHub numbers its builds, so each release installs as an update to the last.
+        val build = System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 1
+        versionCode = build
+        versionName = "1.0.$build"
     }
     splits.abi {
         isEnable = true
